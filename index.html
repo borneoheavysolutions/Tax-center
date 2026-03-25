@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rama Tax Center - One Stop Solution</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="light-mode">
+
+<div class="background-blob"></div>
+
+<div class="container">
+    <div class="header">
+        <div class="theme-switch" onclick="toggleDarkMode()">
+            <span id="theme-icon">🌙</span>
+        </div>
+        <h1>Tax Center <span> Rama </span></h1>
+        <p>Solusi Pajak PPh & Kendaraan Kaltim</p>
+    </div>
+
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="openTab('pph')">PPh</button>
+        <button class="tab-btn" onclick="openTab('pkb')">Kendaraan</button>
+        <button class="tab-btn" onclick="openTab('wawasan')">💡 Wawasan</button>
+    </div>
+
+    <div class="glass-card">
+        <div id="pph" class="tab-content active">
+            <div class="form-group">
+                <label>Kategori Wajib Pajak</label>
+                <select id="jenisWP" onchange="togglePTKP()">
+                    <option value="karyawan">Karyawan / Pribadi (Progresif)</option>
+                    <option value="umkm">UMKM (Final 0.5%)</option>
+                    <option value="badan">Badan / PT (Flat 22%)</option>
+                </select>
+                <p class="helper-text">*Otomatis menghitung Biaya Jabatan untuk Karyawan.</p>
+            </div>
+            <div id="ptkpContainer" class="form-group">
+                <label>Status PTKP (Tanggungan)</label>
+                <select id="statusPTKP">
+                    <option value="54000000">TK/0 (Lajang)</option>
+                    <option value="58500000">TK/1 (Lajang + 1 Tanggungan)</option>
+                    <option value="63000000">TK/2 (Lajang + 2 Tanggungan)</option>
+                    <option value="67500000">TK/3 (Lajang + 3 Tanggungan)</option>
+                    <option value="58500000">K/0 (Menikah)</option>
+                    <option value="63000000">K/1 (Menikah + 1 Anak)</option>
+                    <option value="67500000">K/2 (Menikah + 2 Anak)</option>
+                    <option value="72000000">K/3 (Menikah + 3 Anak)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <label style="margin-bottom: 0;">Penghasilan Bruto (Kotor)</label>
+                    <select id="periodeGaji" style="width: auto; padding: 4px 8px; font-size: 10px; height: auto;" onchange="updatePlaceholder()">
+                        <option value="bulan">Per Bulan</option>
+                        <option value="tahun" selected>Per Tahun</option>
+                    </select>
+                </div>
+                <input type="text" id="penghasilan" placeholder="Masukkan gaji kotor setahun...">
+                <p class="helper-text" id="helperGaji">*Masukkan total uang sebelum potongan pajak/biaya.</p>
+            </div>
+            <button class="btn-action" onclick="hitungPajak()">Hitung Pajak PPh</button>
+        </div>
+
+        <div id="pkb" class="tab-content">
+            <div class="form-group">
+                <label>Tipe Kendaraan / Unit</label>
+                <select id="tipeKendaraan" onchange="handleVehicleChange()">
+                    <option value="motor">Sepeda Motor</option>
+                    <option value="mobil">Mobil Penumpang</option>
+                    <option value="komersial">Pick Up / Truck / Bus</option>
+                    <option value="pab">Alat Berat (Excavator/Crane)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label id="labelHarga">NJKB / Nilai Jual Dasar (Rp)</label>
+                <input type="text" id="njkb" placeholder="Cek di STNK atau database...">
+            </div>
+            <div id="progContainer" class="form-group">
+                <label>Kepemilikan Ke-</label>
+                <select id="progresif">
+                    <option value="0.015">Pertama (1.5%)</option>
+                    <option value="0.02">Kedua (2.0%)</option>
+                    <option value="0.025">Ketiga (2.5%)</option>
+                    <option value="0.03">Keempat (3.0%)</option>
+                </select>
+            </div>
+            <button class="btn-action" onclick="hitungPKB()" style="background: #27ae60;">Hitung Pajak Kendaraan</button>
+        </div>
+
+        <div id="wawasan" class="tab-content">
+            <div class="wawasan-scroll" style="text-align: left; font-size: 14px; line-height: 1.6; max-height: 400px; overflow-y: auto; padding-right: 10px;">
+                <h3 style="color:var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 5px;">Pajak Itu Apa Sih? 🧐</h3>
+                <p>Bayangkan pajak seperti <strong>"Iuran Kas RT"</strong> skala nasional. Uangnya dipakai buat benerin jalan, bayar lampu jalan, dan fasilitas publik kita semua.</p>
+
+                <div style="margin-top: 20px;">
+                    <strong style="color:var(--primary);">1. Jenis Pajak Populer</strong>
+                    <ul style="padding-left: 18px; margin-top: 5px;">
+                        <li><strong>PPh:</strong> Iuran karena dapat rezeki (gaji/usaha).</li>
+                        <li><strong>PPN:</strong> Iuran saat belanja (biasanya 11%).</li>
+                        <li><strong>PBB:</strong> Iuran karena punya tanah/rumah.</li>
+                        <li><strong>Pajak Hadiah:</strong> Iuran saat menang doorprize/undian.</li>
+                    </ul>
+                </div>
+
+                <div style="background: rgba(74, 106, 122, 0.1); padding: 15px; border-radius: 15px; margin-top: 15px;">
+                    <strong style="display:block; margin-bottom:5px;">🌏 Perbandingan ASEAN (PPN)</strong>
+                    <table style="width: 100%; font-size: 12px; border-collapse: collapse;">
+                        <tr style="border-bottom: 1px solid var(--border);"><th>Negara</th><th>PPN</th></tr>
+                        <tr><td>Indonesia</td><td>11%</td></tr>
+                        <tr><td>Thailand</td><td>7%</td></tr>
+                        <tr><td>Filipina</td><td>12%</td></tr>
+                    </table>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <strong style="color:var(--primary);">✨ Fakta Unik</strong>
+                    <p style="font-size: 13px;">✅ Jomblo vs Menikah pajaknya beda loh! (Karena status PTKP).<br>
+                    💡 Tips: Lapor SPT tepat waktu walaupun penghasilan Rp 0 agar terhindar dari denda.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="resultBox" class="result-display">
+            <h4 id="resTitle">Estimasi Kewajiban Pajak</h4>
+            <div class="tax-value" id="totalPajakDisplay"></div>
+            <div class="chart-container">
+                <canvas id="taxChart"></canvas>
+            </div>
+            <div id="notesText" class="notes-style"></div>
+            <button class="btn-pdf" onclick="generatePDF()" style="width: 100%; padding: 12px; margin-top: 15px; border-radius: 12px; border: 1px solid var(--primary); background: transparent; color: var(--text); cursor: pointer; font-weight: bold;">📄 Unduh Laporan PDF</button>
+            <button class="btn-action" style="background: #f39c12; margin-top: 10px;" onclick="showEdu()">📋 Panduan Persiapan SPT</button>
+        </div>
+    </div>
+</div>
+
+<div id="eduModal" onclick="this.style.display='none'" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:9999; justify-content:center; align-items:center; padding:20px;">
+    <div class="glass-card" style="max-width:400px; color:var(--text); max-height:85vh; overflow-y:auto;" onclick="event.stopPropagation()">
+        <h3 style="color:var(--primary); margin-top:0;">📋 Checklist SPT 2026</h3>
+        <div style="font-size:13px; text-align:left; line-height:1.6;">
+            <b>1. Daftar Aset:</b> Tabungan, Emas, Kendaraan, Properti.<br>
+            <b>2. Daftar Hutang:</b> KPR, Kredit, Kartu Kredit.<br>
+            <b>3. Dokumen:</b> Bukti Potong PPh 21 (1721-A1).
+        </div>
+        <button class="btn-action" onclick="document.getElementById('eduModal').style.display='none'" style="margin-top:20px;">Tutup</button>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
